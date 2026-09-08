@@ -1,0 +1,55 @@
+Input: mat[][] = {{a,b,a,b},{a,b,e,b},{e,b,e,b}}, word = "abe"
+Output: {{0,0}, {0,2}, {1,0}}
+Explanation: From (0,0) we can find "abe" in right-down diagonal. From (0,2) we can find "abe" in left-down diagonal. From (1,0) we can find "abe" in horizontally right direction.
+class Solution {
+public:
+    vector<vector<int>> searchWord(vector<vector<char>> &mat, string &word) {
+        int n = mat.size();
+        int m = mat[0].size();
+
+        vector<vector<int>> ans;
+
+        // 8 directions:
+        // up, down, left, right,
+        // 4 diagonals
+        int dx[8] = {-1, 1, 0, 0, -1, -1, 1, 1};
+        int dy[8] = {0, 0, -1, 1, -1, 1, -1, 1};
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+
+                // Starting character must match
+                if (mat[i][j] != word[0])
+                    continue;
+
+                // Try all 8 directions
+                for (int d = 0; d < 8; d++) {
+                    int x = i;
+                    int y = j;
+                    int k;
+
+                    for (k = 1; k < word.length(); k++) {
+                        x += dx[d];
+                        y += dy[d];
+
+                        // Out of grid
+                        if (x < 0 || x >= n || y < 0 || y >= m)
+                            break;
+
+                        // Character doesn't match
+                        if (mat[x][y] != word[k])
+                            break;
+                    }
+
+                    // Complete word found
+                    if (k == word.length()) {
+                        ans.push_back({i, j});
+                        break; // avoid duplicate starting position
+                    }
+                }
+            }
+        }
+
+        return ans;
+    }
+};
